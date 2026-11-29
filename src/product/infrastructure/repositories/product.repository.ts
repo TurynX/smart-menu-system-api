@@ -33,11 +33,7 @@ export class ProductRepository implements ProductPort {
   async findProductByNameOrId(id?: string, name?: string) {
     try {
       if (id) {
-        const cleanId = typeof id === 'string' ? id.trim() : id;
-
-        const product = await this.prisma.product
-          .whereUnique({ id: cleanId })
-          .first();
+        const product = await this.prisma.product.whereUnique({ id }).first();
 
         return this.mapToEntity(product);
       }

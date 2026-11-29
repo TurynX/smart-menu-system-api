@@ -1,11 +1,12 @@
 // use prisma-8
 model User {
-  id        String   @id @onCreate(uuid())
+  id        String    @id @onCreate(uuid())
   name      String
   password  String
-  role      String   @default('user')
+  role      String    @default('user')
+  session   Session[]
   orders    Order[]
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 }
 
 enum ProductType {
@@ -22,6 +23,19 @@ model Product {
   orderItem OrderItem[]
 }
 
+enum SessionStatus {
+  yes
+  no
+}
+
+model Session {
+  id     String        @id @onCreate(uuid())
+  userId String
+  user   User          @relation(fields: [userId], references: [id])
+  active SessionStatus @default(yes)
+  Order  Order[]
+}
+
 model OrderItem {
   id        String  @id @onCreate(uuid())
   orderId   String
@@ -35,6 +49,8 @@ model Order {
   id        String      @id @onCreate(uuid())
   userId    String
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String
+  session   Session     @relation(fields: [sessionId], references: [id])
   items     OrderItem[]
   createdAt DateTime    @default(now())
 }

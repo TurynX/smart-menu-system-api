@@ -2,11 +2,13 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { AuthPort } from '../../domain/ports/auth.port';
 import argon2 from 'argon2';
 import { JwtService } from '@nestjs/jwt';
+import { SessionPort } from 'src/session/domain/ports/session.port';
 
 @Injectable()
 export class LoginUserUsecase {
   constructor(
     private readonly authPort: AuthPort,
+    private readonly sessionPort: SessionPort,
     private readonly jwt: JwtService,
   ) {}
 
@@ -23,6 +25,12 @@ export class LoginUserUsecase {
 
     const { password: _password, ...userWithoutPassword } = user;
 
+    const session = await this.sessionPort.createSession(user.id);
+
+    if (!session) {
+      throw new BadRequestException('Session creation failed');
+    }
+
     const payload = {
       sub: user.id,
       role: user.role,
@@ -30,6 +38,6 @@ export class LoginUserUsecase {
 
     const token = await this.jwt.signAsync(payload);
 
-    return { userWithoutPassword, token };
+    return { userWithoutPassword, session, token };
   }
 }

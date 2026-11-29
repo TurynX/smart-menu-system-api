@@ -1,4 +1,3 @@
-import { GetProductsQueryDto } from 'src/product/infrastructure/dtos/product.dto';
 import { ProductEntity } from '../entities/product.entity';
 export enum ProductEnum {
   FOOD = 'food',

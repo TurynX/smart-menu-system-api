@@ -16,6 +16,10 @@
       "model": "Product",
       "namespace": "public"
     },
+    "Session": {
+      "model": "Session",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -41,6 +45,19 @@
                 "value": "dessert"
               }
             ]
+          },
+          "SessionStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "yes",
+                "value": "yes"
+              },
+              {
+                "name": "no",
+                "value": "no"
+              }
+            ]
           }
         },
         "models": {
@@ -57,6 +74,13 @@
                 }
               },
               "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sessionId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -87,6 +111,22 @@
                   "namespace": "public"
                 }
               },
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Session",
+                  "namespace": "public"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -111,6 +151,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "sessionId": {
+                  "column": "sessionId"
                 },
                 "userId": {
                   "column": "userId"
@@ -277,6 +320,85 @@
               "table": "Product"
             }
           },
+          "Session": {
+            "fields": {
+              "active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "SessionStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "Order": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sessionId"
+                  ]
+                },
+                "to": {
+                  "model": "Order",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "active": {
+                  "column": "active"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Session"
+            }
+          },
           "User": {
             "fields": {
               "createdAt": {
@@ -333,6 +455,21 @@
                   "model": "Order",
                   "namespace": "public"
                 }
+              },
+              "session": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Session",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -385,6 +522,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "sessionId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "userId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -411,9 +553,36 @@
                     "namespaceId": "public",
                     "tableName": "User"
                   }
+                },
+                {
+                  "index": {
+                    "name": "Order_sessionId_idx_29f415d4"
+                  },
+                  "source": {
+                    "columns": [
+                      "sessionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Order"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Session"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "sessionId"
+                  ],
+                  "name": "Order_sessionId_idx_29f415d4",
+                  "prefix": "Order_sessionId_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "userId"
@@ -568,6 +737,79 @@
               },
               "uniques": []
             },
+            "Session": {
+              "checks": [
+                {
+                  "expression": "\"active\" IN ('yes', 'no')",
+                  "name": "Session_active_check_8d0384e5",
+                  "prefix": "Session_active_check"
+                }
+              ],
+              "columns": {
+                "active": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "yes"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "SessionStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Session_userId_idx_a489d58a"
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Session"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "Session_userId_idx_a489d58a",
+                  "prefix": "Session_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "User": {
               "columns": {
                 "createdAt": {
@@ -625,6 +867,13 @@
                 "drink",
                 "dessert"
               ]
+            },
+            "SessionStatus": {
+              "kind": "valueSet",
+              "values": [
+                "yes",
+                "no"
+              ]
             }
           }
         },
@@ -632,10 +881,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2104bbd50679f0a779d9c7d43ed32c4f266e4e06f3e958a536761f111526a9e4"
+    "storageHash": "9b9f3fc0597912f5b4014efa5fae787650fee56d9ef5b9030d9b5faa1f8f0b4e"
   },
   "execution": {
-    "executionHash": "4ff91d21c70e18f479abf853acc6fe91ec2c14699003ccf471ac66c91de047c8",
+    "executionHash": "f85a724a19005647b0a0aec39c418cb8e899c7461b0ae5985bf70d32a3180e91",
     "mutations": {
       "defaults": [
         {
@@ -667,6 +916,17 @@
           },
           "ref": {
             "entry": "Product",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Session",
             "field": "id",
             "namespace": "public"
           }

@@ -1,0 +1,10 @@
+import { OrderEntity } from '../entities/order.entity';
+
+export abstract class OrderPort {
+  abstract createOrder(
+    userId: string,
+    sessionId: string,
+    products: [string, number][],
+  ): Promise<OrderEntity>;
+  abstract findOrdersByUser(userId: string): Promise<OrderEntity>;
+}

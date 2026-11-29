@@ -8,6 +8,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './infrastructure/controllers/auth.controller';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthGuard } from './infrastructure/guards/auth.guard';
+import { SessionModule } from 'src/session/session.module';
 
 @Module({
   imports: [
@@ -21,6 +22,8 @@ import { AuthGuard } from './infrastructure/guards/auth.guard';
         },
       }),
     }),
+
+    SessionModule,
   ],
   providers: [
     PrismaService,
