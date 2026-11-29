@@ -1,6 +1,8 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -10,11 +12,15 @@ import {
 import { AuthGuard } from 'src/auth/infrastructure/guards/auth.guard';
 import { CreateOrderUseCase } from 'src/order/application/use-cases/create-order.use-case';
 import { CreateOrderDto } from '../dtos/order.dto';
+import { FindAllOrdersUseCase } from 'src/order/application/use-cases/find-all-orders.use-case';
 
 @UseGuards(AuthGuard)
 @Controller('order')
 export class OrderController {
-  constructor(private readonly createOrderUseCase: CreateOrderUseCase) {}
+  constructor(
+    private readonly createOrderUseCase: CreateOrderUseCase,
+    private readonly findAllOrdersUseCase: FindAllOrdersUseCase,
+  ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -28,5 +34,17 @@ export class OrderController {
     );
 
     return { message: 'Order created successfully', data: order };
+  }
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  async findAllOrder(@Req() req: Request) {
+    const payload = req['user'];
+    if (payload.role !== 'admin') {
+      throw new ForbiddenException('You are not authorized');
+    }
+    const order = await this.findAllOrdersUseCase.execute();
+
+    return { message: 'Orders retrieved successfully', data: order };
   }
 }

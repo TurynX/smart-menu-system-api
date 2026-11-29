@@ -6,6 +6,7 @@ import {
 import { PrismaService } from 'src/lib/repository/prisma.service';
 import { OrderEntity } from 'src/order/domain/entities/order.entity';
 import { OrderPort } from 'src/order/domain/ports/order.port';
+import { and } from '@prisma/orm-postgres/orm-client';
 
 @Injectable()
 export class OrderRepository implements OrderPort {
@@ -17,6 +18,7 @@ export class OrderRepository implements OrderPort {
       order.userId,
       order.sessionId,
       order.createdAt,
+      order.user?.name,
     );
   }
 
@@ -50,6 +52,30 @@ export class OrderRepository implements OrderPort {
         }
       }
       throw new BadRequestException('Error creating order');
+    }
+  }
+
+  async findAllOrders() {
+    try {
+      const brazilDateString = new Date().toLocaleDateString('en-CA', {
+        timeZone: 'America/Sao_Paulo',
+      });
+
+      const startOfDay = new Date(`${brazilDateString}T00:00:00.000-03:00`);
+      const endOfDay = new Date(`${brazilDateString}T23:59:59.999-03:00`);
+
+      const orders = await this.prisma.order
+        .where((o) =>
+          and(o.createdAt.gte(startOfDay), o.createdAt.lte(endOfDay)),
+        )
+        .orderBy((o) => o.createdAt.asc())
+        .include('user', (u) => u.select('name'))
+        .all();
+
+      return orders.map((o) => this.mapToEntity(o));
+    } catch (error: any) {
+      console.log(error);
+      throw new BadRequestException('Error finding orders');
     }
   }
 

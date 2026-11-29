@@ -5,6 +5,7 @@ import { OrderPort } from './domain/ports/order.port';
 import { CreateOrderUseCase } from './application/use-cases/create-order.use-case';
 import { OrderController } from './infrastructure/controllers/order.controller';
 import { AuthModule } from 'src/auth/auth.module';
+import { FindAllOrdersUseCase } from './application/use-cases/find-all-orders.use-case';
 
 @Module({
   imports: [AuthModule],
@@ -12,6 +13,7 @@ import { AuthModule } from 'src/auth/auth.module';
     PrismaService,
     { useClass: OrderRepository, provide: OrderPort },
     CreateOrderUseCase,
+    FindAllOrdersUseCase,
   ],
 
   controllers: [OrderController],

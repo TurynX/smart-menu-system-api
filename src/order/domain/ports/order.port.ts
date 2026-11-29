@@ -6,5 +6,6 @@ export abstract class OrderPort {
     sessionId: string,
     products: [string, number][],
   ): Promise<OrderEntity>;
+  abstract findAllOrders(): Promise<OrderEntity[]>;
   abstract findOrdersByUser(userId: string): Promise<OrderEntity>;
 }
