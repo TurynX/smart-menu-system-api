@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9b9f3fc0597912f5b4014efa5fae787650fee56d9ef5b9030d9b5faa1f8f0b4e'>;
+  StorageHashBase<'2b3bde5a33439c0de59329b58a739a0d3a915a71eee3acb28992903905117856'>;
 export type ExecutionHash =
   ExecutionHashBase<'f85a724a19005647b0a0aec39c418cb8e899c7461b0ae5985bf70d32a3180e91'>;
 export type ProfileHash =
@@ -334,6 +334,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['Order']['createdAt'];
     id: FieldOutputTypes['public']['Order']['id'];
     sessionId: FieldOutputTypes['public']['Order']['sessionId'];
+    total: FieldOutputTypes['public']['Order']['total'];
     userId: FieldOutputTypes['public']['Order']['userId'];
     items: public_OrderItem[];
     session: public_Session;
@@ -424,6 +425,12 @@ type ContractBase = Omit<
                 readonly sessionId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly total: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -726,6 +733,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly total: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
               readonly userId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -772,6 +783,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly sessionId: { readonly column: 'sessionId' };
+                readonly total: { readonly column: 'total' };
                 readonly userId: { readonly column: 'userId' };
               };
             };

@@ -22,5 +22,6 @@ import { DeleteProductUseCase } from './application/use-cases/delete-product.use
     DeleteProductUseCase,
   ],
   controllers: [ProductController],
+  exports: [ProductPort],
 })
 export class ProductModule {}

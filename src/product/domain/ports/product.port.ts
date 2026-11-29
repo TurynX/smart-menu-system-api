@@ -24,6 +24,8 @@ export abstract class ProductPort {
     type?: ProductEnum,
   ): Promise<ProductEntity[]>;
 
+  abstract findProductsByIds(productsIds: string[]): Promise<ProductEntity[]>;
+
   abstract updateProduct(
     id: string,
     name?: string,

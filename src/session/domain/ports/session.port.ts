@@ -7,5 +7,10 @@ export const enum SessionStatus {
 
 export abstract class SessionPort {
   abstract createSession(userId: string): Promise<SessionEntity>;
+  abstract findSessionById(sessionId: string): Promise<SessionEntity>;
   abstract findSessionByUser(userId: string): Promise<SessionEntity>;
+  abstract updateSession(
+    sessionId: string,
+    status: SessionStatus,
+  ): Promise<SessionEntity>;
 }

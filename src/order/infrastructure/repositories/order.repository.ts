@@ -17,6 +17,7 @@ export class OrderRepository implements OrderPort {
       order.id,
       order.userId,
       order.sessionId,
+      order.total,
       order.createdAt,
       order.user?.name,
     );
@@ -26,11 +27,13 @@ export class OrderRepository implements OrderPort {
     userId: string,
     sessionId: string,
     products: [string, number][],
+    total: number,
   ) {
     try {
       const order = await this.prisma.order.create({
         userId,
         sessionId,
+        total,
         items: (i) =>
           i.create(
             products.map((item) => ({ productId: item[0], quantity: item[1] })),
@@ -88,5 +91,11 @@ export class OrderRepository implements OrderPort {
       console.log(error);
       throw new BadRequestException('Error finding order');
     }
+  }
+
+  async findOrdersBySessionId(sessionId: string) {
+    const orders = await this.prisma.order.where({ sessionId }).all();
+    if (orders.length <= 0) throw new NotFoundException('No orders found');
+    return orders.map((o) => this.mapToEntity(o));
   }
 }

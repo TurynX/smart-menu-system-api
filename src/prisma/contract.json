@@ -87,6 +87,13 @@
                   "kind": "scalar"
                 }
               },
+              "total": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
               "userId": {
                 "nullable": false,
                 "type": {
@@ -154,6 +161,9 @@
                 },
                 "sessionId": {
                   "column": "sessionId"
+                },
+                "total": {
+                  "column": "total"
                 },
                 "userId": {
                   "column": "userId"
@@ -527,6 +537,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "total": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": false
+                },
                 "userId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -881,7 +896,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "9b9f3fc0597912f5b4014efa5fae787650fee56d9ef5b9030d9b5faa1f8f0b4e"
+    "storageHash": "2b3bde5a33439c0de59329b58a739a0d3a915a71eee3acb28992903905117856"
   },
   "execution": {
     "executionHash": "f85a724a19005647b0a0aec39c418cb8e899c7461b0ae5985bf70d32a3180e91",

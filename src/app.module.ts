@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ProductModule } from './product/product.module';
 import { OrderModule } from './order/order.module';
 import { SessionModule } from './session/session.module';
+import { PaymentModule } from './payment/payment.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { SessionModule } from './session/session.module';
     ProductModule,
     OrderModule,
     SessionModule,
+    PaymentModule,
   ],
 })
 export class AppModule {}

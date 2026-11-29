@@ -76,6 +76,15 @@ export class ProductRepository implements ProductPort {
     return product.map((p) => this.mapToEntity(p));
   }
 
+  async findProductsByIds(productsIds: string[]) {
+    const product = await this.prisma.product
+      .where((p) => p.id.in(productsIds))
+      .all();
+    if (product.length <= 0) throw new NotFoundException('No products found');
+
+    return product.map((p) => this.mapToEntity(p));
+  }
+
   async updateProduct(
     id: string,
     name?: string,

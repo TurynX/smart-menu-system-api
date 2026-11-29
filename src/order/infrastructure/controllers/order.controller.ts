@@ -13,6 +13,7 @@ import { AuthGuard } from 'src/auth/infrastructure/guards/auth.guard';
 import { CreateOrderUseCase } from 'src/order/application/use-cases/create-order.use-case';
 import { CreateOrderDto } from '../dtos/order.dto';
 import { FindAllOrdersUseCase } from 'src/order/application/use-cases/find-all-orders.use-case';
+import { SessionPort } from 'src/session/domain/ports/session.port';
 
 @UseGuards(AuthGuard)
 @Controller('order')

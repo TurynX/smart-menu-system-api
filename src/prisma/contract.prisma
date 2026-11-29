@@ -51,6 +51,7 @@ model Order {
   user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   sessionId String
   session   Session     @relation(fields: [sessionId], references: [id])
+  total     Float
   items     OrderItem[]
   createdAt DateTime    @default(now())
 }
