@@ -27,6 +27,8 @@
     "@nestjs/core": "^11.0.1",
     "@nestjs/jwt": "^12.0.5",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/platform-socket.io": "^11.2.12",
+    "@nestjs/websockets": "^11.2.12",
     "@prisma/composer": "0.40.0",
     "@prisma/orm-postgres": "8.0.0-rc.25",
     "argon2": "^0.45.2",
@@ -36,6 +38,7 @@
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "socket.io": "^4.8.4",
     "stripe": "^23.2.0"
   },
   "devDependencies": {

@@ -10,6 +10,7 @@ import { PaymentModule } from 'src/payment/payment.module';
 import { ProductModule } from 'src/product/product.module';
 import { SessionModule } from 'src/session/session.module';
 import { UpdateOrderUseCase } from './application/use-cases/update-order.use-case';
+import { KitchenModule } from 'src/kitchen/kitchen.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { UpdateOrderUseCase } from './application/use-cases/update-order.use-cas
     ProductModule,
     SessionModule,
     forwardRef(() => PaymentModule),
+    KitchenModule,
   ],
   providers: [
     PrismaService,

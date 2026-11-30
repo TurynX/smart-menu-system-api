@@ -4,6 +4,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
+import { KitchenPort } from 'src/kitchen/domain/ports/kitchen.port';
 import { OrderPort } from 'src/order/domain/ports/order.port';
 import { ProductPort } from 'src/product/domain/ports/product.port';
 import { SessionPort } from 'src/session/domain/ports/session.port';
@@ -14,6 +15,7 @@ export class CreateOrderUseCase {
     private readonly sessionPort: SessionPort,
     private readonly orderPort: OrderPort,
     private readonly productPort: ProductPort,
+    private readonly kitchenPort: KitchenPort,
   ) {}
 
   async execute(
@@ -47,6 +49,9 @@ export class CreateOrderUseCase {
     );
 
     if (!order) throw new InternalServerErrorException('Error creating order');
+
+    const orders = await this.orderPort.findAllOrders();
+    await this.kitchenPort.updateOrders(orders);
 
     return order;
   }

@@ -70,7 +70,11 @@ export class OrderRepository implements OrderPort {
 
       const orders = await this.prisma.order
         .where((o) =>
-          and(o.createdAt.gte(startOfDay), o.createdAt.lte(endOfDay)),
+          and(
+            o.createdAt.gte(startOfDay),
+            o.createdAt.lte(endOfDay),
+            o.status.neq(OrderStatus.DELIVERED),
+          ),
         )
         .orderBy((o) => o.createdAt.asc())
         .include('user', (u) => u.select('name'))
