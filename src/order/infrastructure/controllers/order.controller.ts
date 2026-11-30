@@ -5,15 +5,17 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
+  Patch,
   Post,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from 'src/auth/infrastructure/guards/auth.guard';
 import { CreateOrderUseCase } from 'src/order/application/use-cases/create-order.use-case';
-import { CreateOrderDto } from '../dtos/order.dto';
+import { CreateOrderDto, UpdateOrderDto } from '../dtos/order.dto';
 import { FindAllOrdersUseCase } from 'src/order/application/use-cases/find-all-orders.use-case';
-import { SessionPort } from 'src/session/domain/ports/session.port';
+import { UpdateOrderUseCase } from 'src/order/application/use-cases/update-order.use-case';
 
 @UseGuards(AuthGuard)
 @Controller('order')
@@ -21,6 +23,7 @@ export class OrderController {
   constructor(
     private readonly createOrderUseCase: CreateOrderUseCase,
     private readonly findAllOrdersUseCase: FindAllOrdersUseCase,
+    private readonly updateOrderUseCase: UpdateOrderUseCase,
   ) {}
 
   @Post()
@@ -47,5 +50,22 @@ export class OrderController {
     const order = await this.findAllOrdersUseCase.execute();
 
     return { message: 'Orders retrieved successfully', data: order };
+  }
+
+  @Patch(':orderId')
+  @HttpCode(HttpStatus.CREATED)
+  async updateOrder(
+    @Req() req: Request,
+    @Param('orderId') orderId: string,
+    @Body() body: UpdateOrderDto,
+  ) {
+    const user = req['user'];
+    if (user.role !== 'admin') {
+      throw new ForbiddenException('You are not authorized');
+    }
+
+    const order = await this.updateOrderUseCase.execute(orderId, body.status);
+
+    return { message: 'Order updated successfully', data: order };
   }
 }

@@ -9,6 +9,7 @@ import { FindAllOrdersUseCase } from './application/use-cases/find-all-orders.us
 import { PaymentModule } from 'src/payment/payment.module';
 import { ProductModule } from 'src/product/product.module';
 import { SessionModule } from 'src/session/session.module';
+import { UpdateOrderUseCase } from './application/use-cases/update-order.use-case';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { SessionModule } from 'src/session/session.module';
     { useClass: OrderRepository, provide: OrderPort },
     CreateOrderUseCase,
     FindAllOrdersUseCase,
+    UpdateOrderUseCase,
   ],
 
   controllers: [OrderController],

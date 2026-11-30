@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from 'src/lib/repository/prisma.service';
 import { OrderEntity } from 'src/order/domain/entities/order.entity';
-import { OrderPort } from 'src/order/domain/ports/order.port';
+import { OrderPort, OrderStatus } from 'src/order/domain/ports/order.port';
 import { and } from '@prisma/orm-postgres/orm-client';
 
 @Injectable()
@@ -18,6 +18,7 @@ export class OrderRepository implements OrderPort {
       order.userId,
       order.sessionId,
       order.total,
+      order.status,
       order.createdAt,
       order.user?.name,
     );
@@ -97,5 +98,17 @@ export class OrderRepository implements OrderPort {
     const orders = await this.prisma.order.where({ sessionId }).all();
     if (orders.length <= 0) throw new NotFoundException('No orders found');
     return orders.map((o) => this.mapToEntity(o));
+  }
+
+  async updateOrder(orderId: string, status: OrderStatus) {
+    const order = await this.prisma.order
+      .where({ id: orderId })
+      .update({ status });
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    return this.mapToEntity(order);
   }
 }

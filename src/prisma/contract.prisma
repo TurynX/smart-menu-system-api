@@ -45,6 +45,11 @@ model OrderItem {
   quantity  Int     @default(1)
 }
 
+enum OrderStatus {
+  preparing
+  delivered
+}
+
 model Order {
   id        String      @id @onCreate(uuid())
   userId    String
@@ -52,6 +57,7 @@ model Order {
   sessionId String
   session   Session     @relation(fields: [sessionId], references: [id])
   total     Float
+  status    OrderStatus @default(preparing)
   items     OrderItem[]
   createdAt DateTime    @default(now())
 }

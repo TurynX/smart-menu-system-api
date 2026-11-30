@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2b3bde5a33439c0de59329b58a739a0d3a915a71eee3acb28992903905117856'>;
+  StorageHashBase<'af294bce94d3f803da77add2602fe0506ef19dd98c1b4521f6c0a8114c5a0ef9'>;
 export type ExecutionHash =
   ExecutionHashBase<'f85a724a19005647b0a0aec39c418cb8e899c7461b0ae5985bf70d32a3180e91'>;
 export type ProfileHash =
@@ -273,6 +273,12 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly Order: {
+        readonly status: {
+          readonly output: 'preparing' | 'delivered';
+          readonly input: 'preparing' | 'delivered';
+        };
+      };
       readonly Product: {
         readonly type: {
           readonly output: 'food' | 'drink' | 'dessert';
@@ -303,6 +309,12 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly Order: {
+      readonly status: {
+        readonly output: 'preparing' | 'delivered';
+        readonly input: 'preparing' | 'delivered';
+      };
+    };
     readonly Product: {
       readonly type: {
         readonly output: 'food' | 'drink' | 'dessert';
@@ -334,6 +346,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['Order']['createdAt'];
     id: FieldOutputTypes['public']['Order']['id'];
     sessionId: FieldOutputTypes['public']['Order']['sessionId'];
+    status: FieldOutputTypes['public']['Order']['status'];
     total: FieldOutputTypes['public']['Order']['total'];
     userId: FieldOutputTypes['public']['Order']['userId'];
     items: public_OrderItem[];
@@ -426,6 +439,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'preparing'>;
+                  };
                   readonly many: false;
                 };
                 readonly total: {
@@ -686,6 +709,10 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly OrderStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['preparing', 'delivered'];
+            };
             readonly ProductType: {
               readonly kind: 'valueSet';
               readonly values: readonly ['food', 'drink', 'dessert'];
@@ -730,6 +757,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly sessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -783,6 +814,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly sessionId: { readonly column: 'sessionId' };
+                readonly status: { readonly column: 'status' };
                 readonly total: { readonly column: 'total' };
                 readonly userId: { readonly column: 'userId' };
               };
@@ -999,6 +1031,13 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
+          readonly OrderStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'preparing'; readonly value: 'preparing' },
+              { readonly name: 'delivered'; readonly value: 'delivered' },
+            ];
+          };
           readonly ProductType: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1016,6 +1055,10 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly OrderStatus: readonly [
+            { readonly name: 'preparing'; readonly value: 'preparing' },
+            { readonly name: 'delivered'; readonly value: 'delivered' },
+          ];
           readonly ProductType: readonly [
             { readonly name: 'food'; readonly value: 'food' },
             { readonly name: 'drink'; readonly value: 'drink' },
