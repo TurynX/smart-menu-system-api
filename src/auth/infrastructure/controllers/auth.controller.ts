@@ -28,6 +28,6 @@ export class AuthController {
       body.password,
     );
 
-    return { message: 'User logged successfully', data: result };
+    return { message: 'User logged in successfully', data: result };
   }
 }

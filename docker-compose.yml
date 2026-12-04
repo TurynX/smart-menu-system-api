@@ -17,11 +17,11 @@ services:
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: adminpassword
-      POSTGRES_DB: restaurant_db
+      POSTGRES_DB: restaurant_db_test
     ports:
       - '5433:5432'
     volumes:
-      - postgres_data:/var/lib/postgresql_test/data
+      - postgres_test_data:/var/lib/postgresql/data
 
 volumes:
   postgres_data:

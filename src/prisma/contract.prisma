@@ -31,7 +31,7 @@ enum SessionStatus {
 model Session {
   id     String        @id @onCreate(uuid())
   userId String
-  user   User          @relation(fields: [userId], references: [id])
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   active SessionStatus @default(yes)
   Order  Order[]
 }

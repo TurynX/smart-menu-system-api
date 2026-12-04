@@ -13,31 +13,31 @@ export class LoginUserUsecase {
   ) {}
 
   async execute(name: string, password: string) {
-    const user = await this.authPort.findUser(undefined, name);
-    if (!user) {
+    const rawUser = await this.authPort.findUser(undefined, name);
+    if (!rawUser) {
       throw new BadRequestException('Invalid credentials');
     }
 
-    const compare = await argon2.verify(user.password, password);
+    const compare = await argon2.verify(rawUser.password, password);
     if (!compare) {
       throw new BadRequestException('Invalid credentials');
     }
 
-    const { password: _password, ...userWithoutPassword } = user;
+    const { password: _password, ...user } = rawUser;
 
-    const session = await this.sessionPort.createSession(user.id);
+    const session = await this.sessionPort.createSession(rawUser.id);
 
     if (!session) {
       throw new BadRequestException('Session creation failed');
     }
 
     const payload = {
-      sub: user.id,
-      role: user.role,
+      sub: rawUser.id,
+      role: rawUser.role,
     };
 
     const token = await this.jwt.signAsync(payload);
 
-    return { userWithoutPassword, session, token };
+    return { user, session, token };
   }
 }

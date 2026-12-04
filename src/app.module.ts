@@ -9,7 +9,10 @@ import { KitchenModule } from './kitchen/kitchen.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
+    }),
     AuthModule,
     ProductModule,
     OrderModule,

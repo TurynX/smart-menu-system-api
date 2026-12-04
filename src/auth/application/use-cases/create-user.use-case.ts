@@ -15,10 +15,10 @@ export class CreateUserUseCase {
 
     const hashedPassword = await argon2.hash(password);
 
-    const user = await this.authPort.createUser(name, hashedPassword);
+    const rawUser = await this.authPort.createUser(name, hashedPassword);
 
-    const { password: _password, ...userWithoutPassword } = user;
+    const { password: _, ...user } = rawUser;
 
-    return userWithoutPassword;
+    return user;
   }
 }
