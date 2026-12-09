@@ -10,9 +10,9 @@ export class FindProductByQueryUseCase {
   constructor(private readonly productPort: ProductPort) {}
 
   async execute(name?: string, type?: ProductEnum): Promise<ProductEntity[]> {
-    const product = await this.productPort.findProductByFilters(name, type);
-    if (!product) throw new NotFoundException('Product not found');
+    const products = await this.productPort.findProductByFilters(name, type);
+    if (!products) throw new NotFoundException('No products found');
 
-    return product;
+    return products;
   }
 }

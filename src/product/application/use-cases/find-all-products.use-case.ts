@@ -8,7 +8,6 @@ export class FindAllProductsUseCase {
 
   async execute(): Promise<ProductEntity[]> {
     const product = await this.productPort.findAllProducts();
-    if (!product) throw new NotFoundException('Product not found');
 
     return product;
   }

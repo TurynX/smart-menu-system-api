@@ -1,11 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { db } from 'src/prisma/db';
+import { userData } from './helpers/data-generator.helper';
 
-describe('AppController (e2e)', () => {
+describe('AuthController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
@@ -14,6 +15,9 @@ describe('AppController (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
 
     await app.init();
     await db.orm.public.User.where({ name: 'test' }).deleteAll();
@@ -22,10 +26,7 @@ describe('AppController (e2e)', () => {
   it('should create a user /(POST)', async () => {
     const res = await request(app.getHttpServer())
       .post('/auth/create-user')
-      .send({
-        name: 'test',
-        password: 'test123',
-      })
+      .send(userData)
       .expect(201);
     expect(res.body.message).toBe('User created successfully');
     expect(res.body.data).toHaveProperty('id');
@@ -38,10 +39,7 @@ describe('AppController (e2e)', () => {
   it('should not create a user with existing name /(POST)', async () => {
     const res = await request(app.getHttpServer())
       .post('/auth/create-user')
-      .send({
-        name: 'test',
-        password: 'test123',
-      })
+      .send(userData)
       .expect(409);
     expect(res.body.message).toBe('Name already exists');
   });
@@ -49,10 +47,7 @@ describe('AppController (e2e)', () => {
   it('should login a user /(POST)', async () => {
     const res = await request(app.getHttpServer())
       .post('/auth/login-user')
-      .send({
-        name: 'test',
-        password: 'test123',
-      })
+      .send(userData)
       .expect(200);
     expect(res.body.message).toBe('User logged in successfully');
     expect(res.body.data).toHaveProperty('user');
@@ -72,7 +67,7 @@ describe('AppController (e2e)', () => {
     const res = await request(app.getHttpServer())
       .post('/auth/login-user')
       .send({
-        name: 'test',
+        name: userData.name,
         password: 'wrongpassword',
       })
       .expect(400);

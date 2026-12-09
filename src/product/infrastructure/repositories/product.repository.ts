@@ -30,31 +30,24 @@ export class ProductRepository implements ProductPort {
     return this.mapToEntity(product);
   }
 
-  async findProductByNameOrId(id?: string, name?: string) {
-    try {
-      if (id) {
-        const product = await this.prisma.product.whereUnique({ id }).first();
+  async findProductById(id: string) {
+    const product = await this.prisma.product.whereUnique({ id }).first();
 
-        return this.mapToEntity(product);
-      }
-    } catch (error: any) {
-      if (error.code === 'RUNTIME.NO_ROWS')
-        throw new NotFoundException('Product not found');
-      console.log(error);
-    }
-    if (name) {
-      const product = await this.prisma.product.where({ name }).first();
+    if (!product) return null;
 
-      if (!product) return null;
+    return this.mapToEntity(product);
+  }
 
-      return this.mapToEntity(product);
-    }
-    throw new BadRequestException('Invalid parameters');
+  async findProductByName(name: string) {
+    const product = await this.prisma.product.where({ name }).first();
+
+    if (!product) return null;
+
+    return this.mapToEntity(product);
   }
 
   async findAllProducts() {
     const product = await this.prisma.product.all();
-    if (product.length === 0) throw new NotFoundException('No product found');
     return product.map((p) => this.mapToEntity(p));
   }
 

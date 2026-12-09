@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -18,7 +19,6 @@ import type { Request } from 'express';
 import { AuthGuard } from 'src/auth/infrastructure/guards/auth.guard';
 import {
   CreateProductDto,
-  FindProductByNameOrIdDto,
   GetProductsQueryDto,
   UpdateProductDto,
 } from '../dtos/product.dto';
@@ -27,12 +27,14 @@ import { FindProductByQueryUseCase } from 'src/product/application/use-cases/fin
 import { FindAllProductsUseCase } from 'src/product/application/use-cases/find-all-products.use-case';
 import { UpdateProductUseCase } from 'src/product/application/use-cases/update-product.use-case';
 import { DeleteProductUseCase } from 'src/product/application/use-cases/delete-product.use-case';
+import { FindProductByIdUseCase } from 'src/product/application/use-cases/find-product-by-id.use.case';
 
 @UseGuards(AuthGuard)
 @Controller('product')
 export class ProductController {
   constructor(
     private readonly createProductUseCase: CreateProductUsecase,
+    private readonly findProductByIdUseCase: FindProductByIdUseCase,
     private readonly findProductByQueryUseCase: FindProductByQueryUseCase,
     private readonly findAllProductUseCase: FindAllProductsUseCase,
     private readonly updateProductUseCase: UpdateProductUseCase,
@@ -51,21 +53,29 @@ export class ProductController {
       body.type,
     );
 
-    return { data: product };
+    return { message: 'Product created successfully', data: product };
   }
 
   @Get('/search')
   @HttpCode(HttpStatus.OK)
   async findProductsByQuery(@Query() query: GetProductsQueryDto) {
     if (!query.search && !query.category) {
-      throw new NotFoundException('Search or category is required');
+      throw new BadRequestException('Search or category is required');
     }
     const product = await this.findProductByQueryUseCase.execute(
       query.search,
       query.category,
     );
 
-    return { data: product };
+    return { message: 'Product found successfully', data: product };
+  }
+
+  @Get('/:productId')
+  @HttpCode(HttpStatus.OK)
+  async findProductById(@Param('productId') productId: string) {
+    const product = await this.findProductByIdUseCase.execute(productId);
+
+    return { message: 'Product found successfully', data: product };
   }
 
   @Get()
@@ -73,11 +83,14 @@ export class ProductController {
   async findAllProducts() {
     const product = await this.findAllProductUseCase.execute();
 
-    return { data: product };
+    if (product.length === 0)
+      return { message: 'Products not found', data: [] };
+
+    return { message: 'Products found successfully', data: product };
   }
 
   @Patch('/:productId')
-  @HttpCode(HttpStatus.CREATED)
+  @HttpCode(HttpStatus.OK)
   async updateProduct(
     @Req() req: Request,
     @Param('productId') productId: string,
@@ -94,7 +107,7 @@ export class ProductController {
       body.type,
     );
 
-    return { data: product };
+    return { message: 'Product updated successfully', data: product };
   }
 
   @Delete('/:productId')
@@ -108,6 +121,6 @@ export class ProductController {
 
     await this.deleteProductUseCase.execute(userId, productId);
 
-    return { message: 'Product deleted' };
+    return { message: 'Product deleted successfully' };
   }
 }

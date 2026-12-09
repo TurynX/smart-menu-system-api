@@ -6,6 +6,7 @@ export default defineConfig({
     include: ['**/*.e2e-spec.ts'],
     globals: true,
     environment: 'node',
+    fileParallelism: false,
     server: {
       deps: {
         inline: [/@prisma\/orm-postgres/],

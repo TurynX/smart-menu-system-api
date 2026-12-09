@@ -1,0 +1,15 @@
+{
+  "sqltools.connections": [
+    {
+      "ssh": "Disabled",
+      "previewLimit": 50,
+      "server": "localhost",
+      "port": 5433,
+      "askForPassword": true,
+      "driver": "PostgreSQL",
+      "name": "smart_menu_postgres_test",
+      "username": "admin",
+      "database": " restaurant_db_test"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { AuthPort } from 'src/auth/domain/ports/auth.port';
 import {
@@ -24,15 +24,12 @@ export class CreateProductUsecase {
   ) {
     const isAdmin = await this.authPort.findUser(userId, undefined);
     if (!isAdmin || isAdmin?.role !== 'admin') {
-      throw new UnauthorizedException(
+      throw new ForbiddenException(
         'You are not authorized to create a product',
       );
     }
 
-    const nameExists = await this.productPort.findProductByNameOrId(
-      undefined,
-      name,
-    );
+    const nameExists = await this.productPort.findProductByName(name);
 
     if (nameExists) {
       throw new ConflictException('Product name already exists');

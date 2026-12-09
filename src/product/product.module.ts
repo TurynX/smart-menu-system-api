@@ -9,6 +9,7 @@ import { FindProductByQueryUseCase } from './application/use-cases/find-product-
 import { FindAllProductsUseCase } from './application/use-cases/find-all-products.use-case';
 import { UpdateProductUseCase } from './application/use-cases/update-product.use-case';
 import { DeleteProductUseCase } from './application/use-cases/delete-product.use-case';
+import { FindProductByIdUseCase } from './application/use-cases/find-product-by-id.use.case';
 
 @Module({
   imports: [AuthModule],
@@ -16,6 +17,7 @@ import { DeleteProductUseCase } from './application/use-cases/delete-product.use
     PrismaService,
     { useClass: ProductRepository, provide: ProductPort },
     CreateProductUsecase,
+    FindProductByIdUseCase,
     FindProductByQueryUseCase,
     FindAllProductsUseCase,
     UpdateProductUseCase,

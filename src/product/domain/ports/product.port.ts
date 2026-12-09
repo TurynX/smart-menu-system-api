@@ -12,10 +12,9 @@ export abstract class ProductPort {
     type: ProductEnum,
   ): Promise<ProductEntity>;
 
-  abstract findProductByNameOrId(
-    id?: string,
-    name?: string,
-  ): Promise<ProductEntity | null>;
+  abstract findProductById(id: string): Promise<ProductEntity | null>;
+
+  abstract findProductByName(name: string): Promise<ProductEntity | null>;
 
   abstract findAllProducts(): Promise<ProductEntity[]>;
 
