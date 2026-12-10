@@ -7,7 +7,7 @@ export class CreateUserUseCase {
   constructor(private readonly authPort: AuthPort) {}
 
   async execute(name: string, password: string) {
-    const nameExists = await this.authPort.findUser(undefined, name);
+    const nameExists = await this.authPort.findUserByName(name);
 
     if (nameExists?.name === name) {
       throw new ConflictException('Name already exists');

@@ -15,7 +15,7 @@ export class DeleteProductUseCase {
   ) {}
 
   async execute(userId: string, productId: string) {
-    const isAdmin = await this.authPort.findUser(userId, undefined);
+    const isAdmin = await this.authPort.findUserById(userId);
     if (!isAdmin || isAdmin?.role !== 'admin') {
       throw new ForbiddenException(
         'You are not authorized to delete a product',

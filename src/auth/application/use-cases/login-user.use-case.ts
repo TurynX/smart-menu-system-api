@@ -13,7 +13,7 @@ export class LoginUserUsecase {
   ) {}
 
   async execute(name: string, password: string) {
-    const rawUser = await this.authPort.findUser(undefined, name);
+    const rawUser = await this.authPort.findUserByName(name);
     if (!rawUser) {
       throw new BadRequestException('Invalid credentials');
     }

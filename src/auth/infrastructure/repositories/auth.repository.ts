@@ -34,18 +34,17 @@ export class AuthRepository implements AuthPort {
     return this.mapToEntity(user);
   }
 
-  async findUser(id?: string, name?: string) {
-    if (id !== undefined) {
-      const user = await this.prisma.user.where({ id }).first();
-      if (!user) {
-        throw new NotFoundException('User not found');
-      }
-
-      return this.mapToEntity(user);
+  async findUserById(id: string) {
+    const user = await this.prisma.user.where({ id }).first();
+    if (!user) {
+      throw new NotFoundException('User not found');
     }
 
-    const user = await this.prisma.user.where({ name }).first();
+    return this.mapToEntity(user);
+  }
 
+  async findUserByName(name: string) {
+    const user = await this.prisma.user.where({ name }).first();
     if (!user) {
       return null;
     }

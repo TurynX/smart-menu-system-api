@@ -1,14 +1,15 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from 'src/app.module';
-import { db } from 'src/prisma/db';
+
 import {
+  changeRoleToAdmin,
+  clearDatabase,
   generateUser,
   productData,
-  userData,
 } from './helpers/data-generator.helper';
 import request from 'supertest';
-import { or } from '@prisma/orm-postgres/orm-client';
+import { db } from 'src/prisma/db';
 
 describe('ProductController e2e', () => {
   let app: INestApplication;
@@ -26,22 +27,11 @@ describe('ProductController e2e', () => {
     );
     await app.init();
 
-    await db.orm.public.Product.where((p) =>
-      or(
-        p.name.eq(productData.name),
-        p.name.eq('Updated Product'),
-        p.name.eq('Updated product'),
-      ),
-    ).deleteAll();
-
-    await db.orm.public.Product.where({}).deleteAll();
-    await db.orm.public.User.where({}).deleteAll();
+    await clearDatabase();
 
     user = await generateUser(app);
 
-    await db.orm.public.User.where({ name: userData.name }).update({
-      role: 'admin',
-    });
+    await changeRoleToAdmin('admin');
   });
 
   // Normal
@@ -181,9 +171,7 @@ describe('ProductController e2e', () => {
 
   // Forbidden
   it('should not create a product when not an admin /(POST)', async () => {
-    await db.orm.public.User.where({ name: userData.name }).update({
-      role: 'user',
-    });
+    await changeRoleToAdmin('user');
 
     const res = await request(app.getHttpServer())
       .post('/product')

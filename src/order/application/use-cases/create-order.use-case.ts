@@ -28,6 +28,7 @@ export class CreateOrderUseCase {
       throw new ForbiddenException('This session is not yours');
     }
     const productIds = products.map((p) => p[0]);
+
     const productsExists = await this.productPort.findProductsByIds(productIds);
 
     if (productIds.length !== productsExists.length) {

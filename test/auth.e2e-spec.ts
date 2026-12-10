@@ -4,7 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { db } from 'src/prisma/db';
-import { userData } from './helpers/data-generator.helper';
+import { clearDatabase, userData } from './helpers/data-generator.helper';
 
 describe('AuthController (e2e)', () => {
   let app: INestApplication<App>;
@@ -20,7 +20,7 @@ describe('AuthController (e2e)', () => {
     );
 
     await app.init();
-    await db.orm.public.User.where({ name: 'test' }).deleteAll();
+    await clearDatabase();
   });
 
   it('should create a user /(POST)', async () => {

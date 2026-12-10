@@ -31,6 +31,7 @@ export class OrderController {
   async createOrder(@Req() req: Request, @Body() body: CreateOrderDto) {
     const { sessionId, products } = body;
     const userId = req['user'].sub;
+
     const order = await this.createOrderUseCase.execute(
       sessionId,
       userId,
@@ -43,11 +44,8 @@ export class OrderController {
   @Get()
   @HttpCode(HttpStatus.OK)
   async findAllOrder(@Req() req: Request) {
-    const payload = req['user'];
-    if (payload.role !== 'admin') {
-      throw new ForbiddenException('You are not authorized');
-    }
-    const order = await this.findAllOrdersUseCase.execute();
+    const userId = req['user'].sub;
+    const order = await this.findAllOrdersUseCase.execute(userId);
 
     return { message: 'Orders retrieved successfully', data: order };
   }
@@ -59,12 +57,13 @@ export class OrderController {
     @Param('orderId') orderId: string,
     @Body() body: UpdateOrderDto,
   ) {
-    const user = req['user'];
-    if (user.role !== 'admin') {
-      throw new ForbiddenException('You are not authorized');
-    }
+    const userId = req['user'].sub;
 
-    const order = await this.updateOrderUseCase.execute(orderId, body.status);
+    const order = await this.updateOrderUseCase.execute(
+      orderId,
+      body.status,
+      userId,
+    );
 
     return { message: 'Order updated successfully', data: order };
   }
